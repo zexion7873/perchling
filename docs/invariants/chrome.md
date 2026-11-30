@@ -177,11 +177,14 @@ and what the alternative lost to.
   screen, so a future reader who only has the harness should not "fix" it.
 - **The caption is kept off a shared screen by not drawing it, never by
   `sharingType`.** The bubble window sets `sharingType = .none` and the window
-  server acknowledges it (`kCGWindowSharingState` 0 on a probe window), but
-  that is a request: ScreenCaptureKit-based capture is reported to ignore it
-  from macOS 15 on, Apple documents no API that prevents capture, and an agent
-  shell cannot measure it either way — `screencapture` dies there for want of
-  Screen Recording permission. The control that holds on every capture path is
+  server acknowledges it (`kCGWindowSharingState` 0 when a probe reads its OWN
+  window), but that is a request: ScreenCaptureKit-based capture is reported to
+  ignore it from macOS 15 on, Apple documents no API that prevents capture, and
+  an agent shell cannot measure it either way — `screencapture` dies there for
+  want of Screen Recording permission. Nor can that key be read off a running
+  pet: without the permission, `CGWindowListCopyWindowInfo` reports state 0 for
+  every window another process owns — Finder's, Chrome's, and all three of the
+  pet's, flagged or not. The control that holds on every capture path is
   the menu's "Hide prompts and replies" (`hideCaptions`, per machine in
   `UserDefaults` like mute): `bubbleText` returns an empty caption, and the
   status and the name stay. It is a parameter of `bubbleText` rather than a
