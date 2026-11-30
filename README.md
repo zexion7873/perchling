@@ -97,6 +97,12 @@ full name however long, plus a per-session odometer: "7t" for the seven prompts
 you have fed it. Status words are translated for Chinese and Japanese systems.
 It's a frosted, click-through overlay, so it never steals a click.
 
+It also floats over every Space and over full-screen apps, so what it quotes
+can land in a screen share or a recording. Right-click the pet and tick **Hide
+prompts and replies** before you present: the bubble keeps its status line and
+drops the quoted text. [PRIVACY.md](PRIVACY.md#what-it-puts-on-screen) has what
+macOS will and won't hide for you.
+
 A small disc sits beside the top of its head. Click it to fold the bubble away
 or bring it back; the choice sticks across restarts. When something happened
 while you were looking elsewhere, the disc turns into a count of how much you

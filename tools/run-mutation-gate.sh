@@ -531,8 +531,14 @@ gate bubble-budget-unreserved plugin/scripts/pet.swift PERCHLING_PET_SWIFT tools
 # A captionless top session borrowing the next row's caption: the face reports
 # one session while the bubble quotes another, with nothing saying so.
 gate caption-borrowed plugin/scripts/pet.swift PERCHLING_PET_SWIFT tools/run-session-harness.sh \
-  '            top.say ?? "")' \
-  '            top.say ?? rows.lazy.compactMap { $0.say }.first ?? "")'
+  '            hideCaption ? "" : top.say ?? "")' \
+  '            hideCaption ? "" : top.say ?? rows.lazy.compactMap { $0.say }.first ?? "")'
+
+# "Hide prompts and replies" ticked and the caption drawn anyway: the one
+# control that keeps a pasted secret off a shared screen does nothing (#163).
+gate caption-hide-ignored plugin/scripts/pet.swift PERCHLING_PET_SWIFT tools/run-session-harness.sh \
+  '            hideCaption ? "" : top.say ?? "")' \
+  '            top.say ?? "")'
 
 # The registry overruling done and error: a finished turn's news is wiped the
 # moment the CLI goes idle, a few milliseconds after the Stop that announced it.

@@ -24,6 +24,22 @@ ports, has no analytics, and sends nothing anywhere.
 It does not read conversation transcripts, conversation history or summaries,
 or the Claude desktop app's own session records.
 
+## What it puts on screen
+
+The speech bubble draws that snippet — your latest prompt or Claude's reply —
+in a window that floats above every Space and above full-screen apps. Whatever
+is on screen can end up in a screen share, a recording or a screenshot, and so
+can anything you pasted into a prompt.
+
+The bubble's window asks macOS to leave it out of captures. That is a request,
+not a guarantee: capture built on ScreenCaptureKit, which current video-call
+and recording apps use, is reported to ignore it from macOS 15 on.
+
+To keep the text off the screen itself, right-click the pet and tick **Hide
+prompts and replies**. The bubble then shows only its status line and, with
+several sessions open, the session's name. The snippet is still written to the
+session file below.
+
 ## What it stores
 
 Everything lives under `${CLAUDE_CONFIG_DIR:-~/.claude}/perchling/`:
@@ -37,9 +53,9 @@ Everything lives under `${CLAUDE_CONFIG_DIR:-~/.claude}/perchling/`:
 | `.sess.<number>` | A session file mid-write, renamed into `sessions/` a moment later. |
 | `.launch.unseen` | Written only when a launch waited five seconds without the pet becoming visible: the time, the launching script's process id and the wait, last twenty kept. `pet.sh status` reports it. |
 
-The pet window's position and the menu's preferences (mute, chrome theme,
-collapsed bubble) are kept in macOS user defaults under the `perchling`
-domain.
+The pet window's position and the menu's preferences (mute, hidden prompts
+and replies, chrome theme, collapsed bubble) are kept in macOS user defaults
+under the `perchling` domain.
 
 ## How long
 
