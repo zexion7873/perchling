@@ -141,6 +141,10 @@ do {
           bubbleText(mute, .waiting, words, sessionLabels(mute), now: t0).prompt, "")
     check("no rows has no caption",
           bubbleText([], .done, words, [:], now: t0).prompt, "")
+    let hidden = bubbleText(two, .running, words, sessionLabels(two), hideCaption: true, now: t0)
+    check("a hidden caption is not drawn", hidden.prompt, "")
+    check("hiding the caption keeps the name", hidden.name, "alpha · s1")
+    check("hiding the caption keeps the status", hidden.status, "running")
 }
 
 // MARK: - waitAge

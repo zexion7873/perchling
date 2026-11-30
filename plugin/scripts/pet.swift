@@ -1335,6 +1335,8 @@ final class PetView: NSView {
     var onDisable: (() -> Void)?
     var onMute: (() -> Void)?
     var muteState: (() -> Bool)?
+    var onHideCaptions: (() -> Void)?
+    var hideCaptionsState: (() -> Bool)?
 
     // Named petList, not petChoices: the free function that computes it is
     // already called petChoices, and a property shadowing it inside the
@@ -1347,6 +1349,7 @@ final class PetView: NSView {
 
     @objc private func tuckAction() { onTuck?() }
     @objc private func muteAction() { onMute?() }
+    @objc private func hideCaptionsAction() { onHideCaptions?() }
     @objc private func disableAction() { onDisable?() }
     @objc private func pickBuiltInAction() { onPickPet?(nil) }
     @objc private func pickPetAction(_ sender: NSMenuItem) {
@@ -1445,6 +1448,10 @@ final class PetView: NSView {
         mute.target = self
         mute.state = (muteState?() ?? false) ? .on : .off
         menu.addItem(mute)
+        let hide = NSMenuItem(title: "Hide prompts and replies", action: #selector(hideCaptionsAction), keyEquivalent: "")
+        hide.target = self
+        hide.state = (hideCaptionsState?() ?? false) ? .on : .off
+        menu.addItem(hide)
         let tuck = NSMenuItem(title: "Tuck away (pet.sh wake to undo)", action: #selector(tuckAction), keyEquivalent: "")
         tuck.target = self
         menu.addItem(tuck)
@@ -1911,6 +1918,7 @@ func sessionTitle(_ label: String, _ mood: Mood, _ status: [Mood: String],
 func bubbleText(_ rows: [SessionRow], _ display: Mood,
                 _ wording: [Mood: String],
                 _ labels: [String: String],
+                hideCaption: Bool = false,
                 now: Date) -> (name: String?, status: String, prompt: String) {
     guard let top = rows.first else {
         // The global state file has no row and no mtime here, so a puppeteered
@@ -1923,7 +1931,7 @@ func bubbleText(_ rows: [SessionRow], _ display: Mood,
     // correct-value fallback, not a guard against a case that can happen.
     return (rows.count > 1 ? labels[top.sid] ?? sessionName(top) : nil,
             status,
-            top.say ?? "")
+            hideCaption ? "" : top.say ?? "")
 }
 
 // The fold that decides the face. It lives out here rather than inside
@@ -2408,6 +2416,7 @@ final class Controller: NSObject, NSWindowDelegate {
     var firstFold = true
     var tucked = false
     var muted = UserDefaults.standard.bool(forKey: "muted")
+    var hideCaptions = UserDefaults.standard.bool(forKey: "hideCaptions")
     // The look-away nudge's episode memory and its edge detector.
     var nudgedAlert: Mood?
     var wasLooking = true
@@ -2481,6 +2490,9 @@ final class Controller: NSObject, NSWindowDelegate {
         bubble.level = .floating
         bubble.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary]
         bubble.ignoresMouseEvents = true
+        // Best effort, no guarantee against ScreenCaptureKit (#163): the menu's
+        // "Hide prompts and replies" is the control that holds on every path.
+        bubble.sharingType = .none
         bubble.contentView = bubbleView
         window.addChildWindow(bubble, ordered: .above)
         repositionBubble()
@@ -2506,6 +2518,12 @@ final class Controller: NSObject, NSWindowDelegate {
             guard let s = self else { return }
             s.muted.toggle()
             UserDefaults.standard.set(s.muted, forKey: "muted")
+        }
+        view.hideCaptionsState = { [weak self] in self?.hideCaptions ?? false }
+        view.onHideCaptions = { [weak self] in
+            guard let s = self else { return }
+            s.hideCaptions.toggle()
+            UserDefaults.standard.set(s.hideCaptions, forKey: "hideCaptions")
         }
         view.onDisable = { [weak self] in self?.disableAndQuit() }
         view.onPickTheme = { [weak self] t in
@@ -2875,7 +2893,8 @@ final class Controller: NSObject, NSWindowDelegate {
                 // taken from one poll and a name from the next would name the
                 // wrong session for a tick.
                 let t = bubbleText(sessionRows, view.mood, moodStatus,
-                                   sessionLabelsBySid, now: Date())
+                                   sessionLabelsBySid, hideCaption: hideCaptions,
+                                   now: Date())
                 bubbleView.name = t.name
                 bubbleView.status = t.status
                 bubbleView.prompt = t.prompt
