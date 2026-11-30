@@ -32,8 +32,10 @@ is on screen can end up in a screen share, a recording or a screenshot, and so
 can anything you pasted into a prompt.
 
 The bubble's window asks macOS to leave it out of captures. That is a request,
-not a guarantee: capture built on ScreenCaptureKit, which current video-call
-and recording apps use, is reported to ignore it from macOS 15 on.
+not a guarantee. A system screenshot on macOS 27.0 was measured to leave the
+bubble out while the pet beside it stayed in. A video-call screen share has not
+been measured, and capture built on ScreenCaptureKit, which current video-call
+and recording apps use, is reported to ignore the request from macOS 15 on.
 
 To keep the text off the screen itself, right-click the pet and tick **Hide
 prompts and replies**. The bubble then shows only its status line and, with
