@@ -167,7 +167,10 @@ jobs:
     # Also on the daily schedule: this one validates against an EXTERNAL moving
     # target — the installed CLI — and a CLI release that voids every hook in
     # hooks.json is invisible to a PR-only trigger, because nobody pushed.
-    runs-on: macos-15
+    # Linux on purpose: nothing here needs macOS (npm, the CLI, bash, python3),
+    # and when this job went red it was a hosted macOS arm64 runner that never
+    # picked it up, not a hook that broke — the nightly run hit that alone.
+    runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
