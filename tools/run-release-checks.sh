@@ -17,14 +17,14 @@
 #     sed 's/"version": "1\./"version": "0./' plugin/.claude-plugin/plugin.json > /tmp/back.json
 #     PERCHLING_PLUGIN_JSON=/tmp/back.json bash tools/run-release-checks.sh
 # The recipe anchors on the version line's SHAPE, not on today's number: a
-# worked example that silently stops matching prints "13 passed, 0 failed" and
+# worked example that silently stops matching prints "14 passed, 0 failed" and
 # becomes a demonstration that the check does nothing.
 #
 # A mutant going red proves the GATE noticed, not which line noticed — a
 # cascade where one broken fact reds four assertions looks identical to four
 # independent checks. So each pinned line was also ESCAPE-tested: amputate that
 # single assertion from a copy of this script under tools/, re-run the same
-# mutant, and require the copy to pass. Eleven of the thirteen lines are
+# mutant, and require the copy to pass. Twelve of the fourteen lines are
 # pinned that way; the two `parses as JSON` lines are deliberately not, for the reason given
 # beside them.
 #
@@ -427,6 +427,33 @@ if [ $? -eq 0 ]; then
   ok "the waiting matcher names every type" "$detail"
 else
   no "the waiting matcher names every type" "$detail"
+fi
+
+# --- a failing hook never blocks the user's action ---------------------------
+# Windows without Git Bash: left unset on `need`, a failed `bash` refuses the
+# action. `block` anywhere hands any failure that power, on macOS too.
+detail=$(python3 - "$HOOKS" <<'PYF'
+import json, sys
+try:
+    doc = json.load(open(sys.argv[1], encoding="utf-8"))
+except Exception as e:
+    print("no readable hooks.json: %s" % e)
+    sys.exit(1)
+need = ("PreToolUse", "PermissionRequest", "PreSkillShellCommand")
+found = [(ev, h.get("onFailure", "unset")) for ev, entries in doc.get("hooks", {}).items()
+         for entry in entries for h in entry.get("hooks", [])]
+bad = ["%s: %s" % (ev, v) for ev, v in found
+       if v != "continue" and (ev in need or v != "unset")]
+if bad:
+    print("onFailure is wrong on " + ", ".join(bad))
+    sys.exit(1)
+print("%d hooks" % len(found))
+PYF
+)
+if [ $? -eq 0 ]; then
+  ok "a failing hook never blocks the user" "$detail"
+else
+  no "a failing hook never blocks the user" "$detail"
 fi
 
 printf '\n%d passed, %d failed\n' "$pass" "$fail"

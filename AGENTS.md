@@ -149,7 +149,7 @@ bash tools/run-prune-checks.sh     # cmd_up retires stale refcounts and keeps li
 bash tools/run-library-refresh.sh  # a picked pet takes shipped updates only while provably untouched
 bash tools/run-art-checks.sh       # no shipped pet has a hole the desktop shows through
 bash tools/run-toggle-checks.sh    # disable / enable / wake, and the off-macOS fence
-bash tools/run-release-checks.sh   # manifests parse, version holds, icon, LF, hero width, hook + skill paths, waiting matcher
+bash tools/run-release-checks.sh   # manifests parse, version holds, icon, LF, hero width, hook + skill paths, waiting matcher, onFailure
 bash tools/run-mutation-gate.sh    # every harness goes red against the defect it is named after
 ~/.claude/perchling/bin/perchling --validate plugin/examples/otter.json
 ~/.claude/perchling/bin/perchling --export > ~/.claude/perchling/draft.json
