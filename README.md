@@ -52,9 +52,9 @@ seconds on first launch, and again after every plugin update.
 > and a Claude Code new enough to know every hook event this plugin declares —
 > one it does not recognise is dropped without an error, and on older CLIs it
 > takes every other hook in the file with it. The newest event here,
-> `PermissionRequest`, was accepted as far back as 2.1.109; older than that is
-> unmeasured. If the pet never appears and `pet.sh status` looks healthy, update
-> the CLI before filing a bug.
+> `PostToolBatch`, needs 2.1.118; on anything older no hook runs at all. If the
+> pet never appears and `pet.sh status` looks healthy, update the CLI before
+> filing a bug.
 > Everywhere else the hooks exit without doing anything, and `pet.sh status`,
 > `build`, `stop`, `disable`, `enable` and `wake` answer that perchling runs only
 > on macOS. On Windows even that is unverified: nobody has measured whether a

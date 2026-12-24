@@ -802,6 +802,52 @@ gate waiting-type-dropped plugin/hooks/hooks.json PERCHLING_HOOKS_JSON tools/run
   '|quota_auto_resume_stale|quota_auto_resume_disabled",' \
   '|quota_auto_resume_stale",'
 
+# One case per arm: a check that stopped reading any one would pass the others'.
+gate prompt-failure-blocks plugin/hooks/hooks.json PERCHLING_HOOKS_JSON tools/run-release-checks.sh \
+  '"timeout": 5
+          }
+        ]
+      }
+    ],
+    "PreToolUse"' \
+  '"timeout": 5,
+            "onFailure": "block"
+          }
+        ]
+      }
+    ],
+    "PreToolUse"'
+
+gate pretooluse-failure-blocks plugin/hooks/hooks.json PERCHLING_HOOKS_JSON tools/run-release-checks.sh \
+  '            "timeout": 5,
+            "onFailure": "continue"
+          }
+        ]
+      }
+    ],
+    "PermissionRequest"' \
+  '            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "PermissionRequest"'
+
+gate permission-failure-blocks plugin/hooks/hooks.json PERCHLING_HOOKS_JSON tools/run-release-checks.sh \
+  '            "timeout": 5,
+            "onFailure": "continue"
+          }
+        ]
+      }
+    ],
+    "PostToolBatch"' \
+  '            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "PostToolBatch"'
+
 echo "---"
 echo "$pass mutants caught, $fail escaped"
 [ "$fail" = 0 ]

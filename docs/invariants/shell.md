@@ -89,7 +89,7 @@ under test.
   of them news rather than debts, so a wildcard would turn every one into a
   wait. The `Elicitation` event key (2.1.76) would see MCP input directly, but
   a new key is the compatibility decision in the next bullet and waits for a
-  2.1.109 `plugin validate` run.
+  2.1.118 `plugin validate` run.
   **In the Claude Code desktop app the third one did not fire, measured
   2026-08-05.** The app launches the CLI with
   `--permission-mode auto --permission-prompt-tool stdio`, so a decision leaves
@@ -133,7 +133,7 @@ under test.
   with a WARNING — `unknown hook event; entry ignored at runtime` — instead of
   the old `Invalid key in record` error. A throwaway plugin declaring one bogus
   event beside a real `SessionStart` fired the real one, so the entry really is
-  dropped alone. The boundary sits somewhere between 2.1.109 and 2.1.258 and
+  dropped alone. The boundary sits somewhere between 2.1.118 and 2.1.258 and
   was not narrowed. **This does not make an unknown key safe**: every CLI old
   enough still takes the whole file down, and the newer one silently drops the
   behaviour the key was added for, which is its own bug with no error message.
@@ -431,9 +431,10 @@ under test.
   it without walking the tree. The same harness starts from a 755 home and
   asserts 700.
 - **Off macOS the hooks stay silent and a person gets told.** `up` and `down`
-  are what the hooks run, so they exit 0 without a word everywhere the plugin
-  installs. `status`, `stop`, `disable`, `enable`, `wake` and `build` are
-  someone asking. Without the fence, `disable` writes its flag and says so,
+  are what the hooks run, so they exit 0 without a word everywhere `bash`
+  runs them; the next bullet is where it does not. `status`, `stop`,
+  `disable`, `enable`, `wake` and `build` are someone asking. Without the
+  fence, `disable` writes its flag and says so,
   `enable` announces a start that `cmd_up` then skips, `stop` reports stopping
   a pet that never existed, and `build` refuses but leaves a runtime home and a
   failure log. The dispatch refuses all six with one stderr line and exit 1,
@@ -446,3 +447,18 @@ under test.
   off-macOS user at session start that the plugin is inert: the one channel
   that would reach them without reading as a hook error, a `SessionStart`
   `systemMessage`, has never been observed on a Windows host.
+- **`PreToolUse` and `PermissionRequest` carry `"onFailure": "continue"`, because
+  on Windows an unset one can block the user.** Without Git Bash, Claude Code
+  runs a shell-form hook in PowerShell, and from 2.1.299 a `PreToolUse` or
+  `PermissionRequest` hook that then fails refuses the action, as does
+  `PreSkillShellCommand`, which arrived in 2.1.332. `bash` missing there would
+  block every question and plan and deny every permission prompt, before the
+  `$OSTYPE` gate could run. That outcome is from Claude Code's hooks reference,
+  not from a Windows run. The field exists
+  from 2.1.295 and is harmless before it: on 2.1.118, the oldest CLI whose
+  runtime loads this file, and on 2.1.294 every hook a probe turn reaches still
+  fired with the field present, while a bogus event key on 2.1.118 silenced
+  them all. On 2.1.353 `block` refused a question whose hook exited 1 and
+  `continue` let it through, so the plugin loader does read the field.
+  `run-release-checks.sh` holds it on all three events, and refuses `block` on
+  any event: a failure on `UserPromptSubmit` would then stop the prompt.
