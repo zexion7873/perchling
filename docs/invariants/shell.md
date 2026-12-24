@@ -89,7 +89,7 @@ under test.
   of them news rather than debts, so a wildcard would turn every one into a
   wait. The `Elicitation` event key (2.1.76) would see MCP input directly, but
   a new key is the compatibility decision in the next bullet and waits for a
-  2.1.109 `plugin validate` run.
+  2.1.118 `plugin validate` run.
   **In the Claude Code desktop app the third one did not fire, measured
   2026-08-05.** The app launches the CLI with
   `--permission-mode auto --permission-prompt-tool stdio`, so a decision leaves
@@ -133,7 +133,7 @@ under test.
   with a WARNING — `unknown hook event; entry ignored at runtime` — instead of
   the old `Invalid key in record` error. A throwaway plugin declaring one bogus
   event beside a real `SessionStart` fired the real one, so the entry really is
-  dropped alone. The boundary sits somewhere between 2.1.109 and 2.1.258 and
+  dropped alone. The boundary sits somewhere between 2.1.118 and 2.1.258 and
   was not narrowed. **This does not make an unknown key safe**: every CLI old
   enough still takes the whole file down, and the newer one silently drops the
   behaviour the key was added for, which is its own bug with no error message.
